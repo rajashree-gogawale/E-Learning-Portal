@@ -1,0 +1,31 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: elearning-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: studentdb
+      MYSQL_USER: studentuser
+      MYSQL_PASSWORD: password123
+    ports:
+      - "3307:3306"  # host port 3307 -> container port 3306
+    volumes:
+      - db_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+  student-service:
+    build: .
+    container_name: student-service
+    restart: always
+    ports:
+      - "8081:8080"  # change host port to 8081 to avoid conflict
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/studentdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: studentuser
+      SPRING_DATASOURCE_PASSWORD: password123
+
+volumes:
+  db_data:

@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: elearning
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - elearning-network
+
+  instructor-service:
+    build: ./instructor-service
+    container_name: instructor-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mysql-db
+    networks:
+      - elearning-network
+
+volumes:
+  mysql-data:
+
+networks:
+  elearning-network:
